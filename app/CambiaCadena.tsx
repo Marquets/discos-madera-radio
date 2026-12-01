@@ -11,15 +11,7 @@ import { elegir, pintarBarra, useCadena, useCambia } from "./useCadena";
  * today: the seasonal ones only show in season, or with the ?cadenas=ver preview.
  * There's no room for it in a phone's ticker, so there it sits in the menu instead.
  */
-/** pastilla: el fondo lleno en la activa (el menú del móvil); dial: puntos de emisora (la barra de arriba) */
-type Estilo = "pastilla" | "dial";
-
-const BOTON: Record<Estilo, string> = {
-  pastilla: "px-1.5 py-0.5 hover:text-white aria-pressed:bg-accent aria-pressed:text-black",
-  dial: "group flex items-center gap-1.5 px-1 py-0.5 opacity-60 hover:text-white hover:opacity-100 aria-pressed:opacity-100",
-};
-
-export function CambiaCadena({ cadenas, className = "", estilo = "pastilla" }: { cadenas: CadenaPublica[]; className?: string; estilo?: Estilo }) {
+export function CambiaCadena({ cadenas, className = "" }: { cadenas: CadenaPublica[]; className?: string }) {
   const actual = useCadena();
   const visible = useCambia();
   const router = useRouter();
@@ -35,7 +27,7 @@ export function CambiaCadena({ cadenas, className = "", estilo = "pastilla" }: {
   if (!visible) return null;
 
   return (
-    <div role="group" aria-label="Cadena" className={`flex ${estilo === "dial" ? "gap-2" : "gap-1"} font-mono uppercase transition-opacity ${pending ? "opacity-60" : ""} ${className}`}>
+    <div role="group" aria-label="Cadena" className={`flex gap-1 font-mono uppercase transition-opacity ${pending ? "opacity-60" : ""} ${className}`}>
       {cadenas.map((c) => (
         <button
           key={c.id}
@@ -45,10 +37,8 @@ export function CambiaCadena({ cadenas, className = "", estilo = "pastilla" }: {
             elegir(c.id, c.themeColor);
             startTransition(() => router.refresh());
           }}
-          className={BOTON[estilo]}
+          className="px-1.5 py-0.5 hover:text-white aria-pressed:bg-accent aria-pressed:text-black"
         >
-          {/* Like the presets of a radio dial: a lit dot on the station that's on */}
-          {estilo === "dial" && <span aria-hidden className="size-1.5 rounded-full border border-current group-aria-pressed:bg-current" />}
           {c.nombre}
         </button>
       ))}

@@ -101,7 +101,7 @@ function loadSpotifyApi() {
 export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: RadioTrack[]; thanks: string[]; cadena: string; cadenas: CadenaPublica[] }) {
   const container = useRef<HTMLDivElement>(null);
   const controller = useRef<Player>(null);
-  const [source, setSource] = useState<"spotify" | "youtube">("spotify");
+  const [source, setSource] = useState<"spotify" | "youtube">("youtube");
   // Mientras suena un mensaje del buzón, que el ticker lo diga
   const [buzon, setBuzon] = useState<boolean | "entradilla">(false);
   // Bumped by the Spotify/YouTube switch, so the player is rebuilt with the new choice
@@ -591,14 +591,14 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
     (async () => {
       // Spotify has no ads, but its embed needs the visitor signed in to open.spotify.com in
       // that browser, which on a phone nobody is, and it can't start the next song in a hidden
-      // tab. YouTube plays for anyone and carries on hidden, with the odd ad. So phones (a touch
-      // screen, or one as narrow as the mobile layout) always play YouTube; elsewhere Spotify
-      // is the default and the switch in the ticker can change it.
+      // tab. YouTube plays for anyone and carries on hidden, with the odd ad. So YouTube is the
+      // default, and phones (a touch screen, or one as narrow as the mobile layout) always play
+      // it; elsewhere the switch in the ticker can pick Spotify.
       let stored: string | null = null;
       try {
         stored = localStorage.getItem(SOURCE_KEY);
       } catch {}
-      const youtube = tracksRef.current.some((t) => t.youtubeId) && (matchMedia("(pointer: coarse), (max-width: 639px)").matches || stored === "youtube");
+      const youtube = tracksRef.current.some((t) => t.youtubeId) && (matchMedia("(pointer: coarse), (max-width: 639px)").matches || stored !== "spotify");
       // Both players replace the target node with their iframe, so give them one React doesn't own
       const target = document.createElement("div");
       // Always here, never in the page: moving an iframe reloads it and cuts the music,
@@ -674,8 +674,8 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         </div>
         {/* The channel switch rides here beside the source one; a phone has no room, so its
             menu carries it instead (NavLinks) */}
-        {/* Dial dots and a hairline set it apart from the Spotify / YouTube pills beside it */}
-        <CambiaCadena cadenas={cadenas} estilo="dial" className="ml-4 border-r border-accent/30 pr-3 text-xs max-sm:hidden" />
+        {/* A hairline sets it apart from the Spotify / YouTube pills beside it */}
+        <CambiaCadena cadenas={cadenas} className="ml-4 border-r border-accent/30 pr-3 text-xs max-sm:hidden" />
         {/* Phones always play YouTube, so they get no switch */}
         {!live && tracks.some((t) => t.youtubeId) && (
           <div role="group" aria-label="Escuchar con" className="flex gap-1 pl-4 text-xs pointer-coarse:hidden max-sm:hidden">

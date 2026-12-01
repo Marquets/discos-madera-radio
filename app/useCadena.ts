@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { COOKIE } from "@/lib/cadenas";
+import { abiertas, CADENAS, COOKIE, hoyEnMadrid } from "@/lib/cadenas";
 
 // The channel lives on <html data-cadena>, set by layout.tsx's inline script before the first
 // paint, so every component reads the same value and the colours never flash.
@@ -27,9 +27,17 @@ export const useCambia = () =>
     () => false,
   );
 
-/** Remembers the pick for a year and repaints at once; the songs follow with a router refresh */
+/**
+ * Remembers the pick until the season it was made in ends, so the next season's channel comes
+ * back on its own, and repaints at once; the songs follow with a router refresh
+ */
 export function elegir(id: string, themeColor: string) {
-  document.cookie = `${COOKIE}=${encodeURIComponent(id)}; path=/; max-age=31536000; samesite=lax`;
+  const temporada = CADENAS.find((c) => "temporada" in c && abiertas([c], hoyEnMadrid(), false).length);
+  let dias = 1;
+  while (temporada && abiertas([temporada], hoyEnMadrid(new Date(Date.now() + dias * 864e5)), false).length) dias++;
+  // Out of season (only with ?cadenas=ver) it lasts the visit
+  const dura = temporada ? `; max-age=${dias * 86400}` : "";
+  document.cookie = `${COOKIE}=${encodeURIComponent(id)}; path=/${dura}; samesite=lax`;
   document.documentElement.dataset.cadena = id;
   pintarBarra(themeColor);
 }

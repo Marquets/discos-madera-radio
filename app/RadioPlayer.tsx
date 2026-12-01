@@ -212,6 +212,12 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
     let playingId: string | null = null;
     // Only YouTube has a mute; with Spotify the button isn't shown
     let usingYoutube = false;
+    // Las que YouTube no ha podido poner en esta visita
+    const sinVideo = new Set<string>();
+    const sinVideoAqui = () => {
+      if (playingId) sinVideo.add(playingId);
+      next();
+    };
     applyMute.current = (m) => {
       jingle.muted = m;
       controller.current?.setMuted?.(m);
@@ -261,14 +267,30 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
     function next() {
       clearTimeout(timer.current);
       progress.current = null;
+      // Spotify no arranca la siguiente con la pestaña oculta: desde aquí sigue YouTube, sin
+      // guardarlo como elección (volver a Spotify pediría otro clic dentro de su reproductor)
+      if (!usingYoutube && document.hidden && tracksRef.current.some((t) => t.youtubeId)) {
+        controller.current?.destroy();
+        controller.current = null;
+        const target = document.createElement("div");
+        container.current!.append(target);
+        return void ponYoutube(target, next);
+      }
       // The clock picks the next song in the shuffle, but from the top: by now the clock is a
       // few seconds into it. Each song and jingle adds that delay, so a long session drifts
       // from other listeners; a reload re-syncs.
       const playNext = (encima = false) => {
         const tracks = tracksRef.current;
-        let np = nowPlaying(tracks, Date.now())!;
-        // A song that ends a moment before the clock does would otherwise play again
-        if (tracks[np.index].id === playingId) np = nowPlaying(tracks, Date.now() + (tracks[np.index].durationSec - np.offsetSec) * 1000 + 1)!;
+        let at = Date.now();
+        let np = nowPlaying(tracks, at)!;
+        // A song that ends a moment before the clock does would otherwise play again; with
+        // YouTube, the ones it can't play are skipped too
+        for (let i = 0; i < tracks.length; i++) {
+          const t = tracks[np.index];
+          if (t.id !== playingId && !(usingYoutube && sinVideo.has(t.id))) break;
+          at += (t.durationSec - np.offsetSec) * 1000 + 1;
+          np = nowPlaying(tracks, at)!;
+        }
         playAt(np.index, 0, encima);
       };
       if (++songsSinceJingle < JINGLE_EVERY || (document.hidden && !jingleReady)) return playNext();
@@ -451,7 +473,13 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         if (run !== buzonRun) return;
         jingle.onended = jingle.onerror = null;
         setBuzon(false);
-        controller.current?.setVolume?.(volumeRef.current);
+        // La canción vuelve a su volumen poco a poco, en vez de de golpe
+        let nivel = BAJO_MENSAJE;
+        const sube = setInterval(() => {
+          nivel = Math.min(1, nivel + 0.05);
+          if (run === buzonRun) controller.current?.setVolume?.(volumeRef.current * nivel);
+          if (nivel === 1 || run !== buzonRun) clearInterval(sube);
+        }, 100);
       };
       jingle.src = `/api/entradillas/${de[Math.floor(Math.random() * de.length)].id}`;
       jingle.onended = jingle.onerror = fin;
@@ -550,6 +578,16 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
       if (ended && prev && !prev.isPaused && prev.duration > 35_000 && prev.duration - prev.position < 2000) next();
     };
 
+    async function ponYoutube(target: HTMLElement, alListo: () => void) {
+      const player = await createYoutubePlayer(target, { ready: alListo, progress: onProgress, unavailable: sinVideoAqui });
+      if (cancelled) return player.destroy();
+      controller.current = player;
+      usingYoutube = true;
+      applyVolume.current(volumeRef.current);
+      applyMute.current(mutedRef.current);
+      setSource("youtube");
+    }
+
     (async () => {
       // Spotify has no ads, but its embed needs the visitor signed in to open.spotify.com in
       // that browser, which on a phone nobody is, and it can't start the next song in a hidden
@@ -566,15 +604,8 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
       // Always here, never in the page: moving an iframe reloads it and cuts the music,
       // so globals.css lays this box over the front page's slot instead
       container.current!.append(target);
-      if (youtube) {
-        const player = await createYoutubePlayer(target, { ready: onReady, progress: onProgress });
-        if (cancelled) return player.destroy();
-        controller.current = player;
-        usingYoutube = true;
-        applyVolume.current(volumeRef.current);
-        applyMute.current(mutedRef.current);
-        setSource("youtube");
-      } else {
+      if (youtube) await ponYoutube(target, onReady);
+      else {
         const api = await loadSpotifyApi();
         if (cancelled) return;
         setSource("spotify");

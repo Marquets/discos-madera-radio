@@ -25,7 +25,8 @@ export const CADENAS = [
 
 export type CadenaId = (typeof CADENAS)[number]["id"];
 
-export const COOKIE = "cadena";
+// Renamed from "cadena" so picks made before a pick expired with its season are forgotten
+export const COOKIE = "cadena-elegida";
 
 /** Set by visiting any page with ?cadenas=ver (cleared with ?cadenas=no): opens every channel out of season */
 export const COOKIE_VER = "ver-cadenas";

@@ -39,7 +39,7 @@ function loadYoutubeApi() {
 }
 
 /** Same shape as the Spotify player, so the radio's scheduling doesn't care which one plays */
-export async function createYoutubePlayer(el: HTMLElement, on: { ready(): void; progress(p: Progress): void }): Promise<Player> {
+export async function createYoutubePlayer(el: HTMLElement, on: { ready(): void; progress(p: Progress): void; unavailable?(): void }): Promise<Player> {
   await loadYoutubeApi();
   let poll: ReturnType<typeof setInterval> | undefined;
   // The player only takes a volume or mute once ready, so hold on to them until then
@@ -73,15 +73,20 @@ export async function createYoutubePlayer(el: HTMLElement, on: { ready(): void; 
         on.ready();
       },
       onStateChange: report,
+      // Borrado, privado o sin permiso para verse incrustado
+      onError: () => on.unavailable?.(),
     },
   });
 
   return {
     load(track: RadioTrack, startAt: number) {
       videoId = track.youtubeId;
-      // A song YouTube had no match for plays as silence until the clock moves on
       if (track.youtubeId) player.loadVideoById({ videoId: track.youtubeId, startSeconds: startAt });
-      else player.stopVideo();
+      else {
+        player.stopVideo();
+        // After load returns, so the radio has finished starting this song before skipping it
+        if (on.unavailable) setTimeout(on.unavailable);
+      }
     },
     play: () => player.playVideo(),
     pause: () => player.pauseVideo(),

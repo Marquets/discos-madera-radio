@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MAX_LENGTH } from "@/lib/messages";
 import { getTracks } from "@/lib/sync";
+import { Huerto } from "./Huerto";
 import { MensajeBuzon } from "./MensajeBuzon";
 import { Mensajes } from "./Mensajes";
 import { Paseo } from "./Paseo";
@@ -29,12 +30,17 @@ export default async function Home() {
               mismo que decía el pie "now playing", así que hace de pie además de
               reproductor. Alto fijo porque el iframe no vive dentro, mide 80px. */}
           <div id="reproductor" className="mx-auto mt-6 h-20 w-full max-w-md" />
+          <a href="#huerto" className="mx-auto mt-6 flex flex-col items-center gap-1 text-sm uppercase decoration-2 underline-offset-4 hover:underline">
+            Descubre el huerto
+            <span aria-hidden className="motion-safe:animate-bounce">↓</span>
+          </a>
           <Mensajes maxLength={MAX_LENGTH} />
           {/* El buzón de voz, abajo a la derecha, frente a los mensajes escritos */}
           <MensajeBuzon />
           <Salvapantallas />
         </div>
       )}
+      <Huerto />
       <div className="px-4 pt-12 pb-16 sm:px-8">
         {latest.length > 0 && (
           <Link href="/archivo" className="mb-4 ml-auto block w-max text-sm uppercase decoration-2 underline-offset-4 hover:underline">

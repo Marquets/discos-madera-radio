@@ -661,7 +661,7 @@ return{
 }
 class HuertoDelMar extends HTMLElement{
   connectedCallback(){
-    if(this._api)return;
+    if(this._api){this._io.observe(this);document.addEventListener('visibilitychange',this._vis);return} // vuelve tras un disconnectedCallback (Next mueve el nodo al navegar)
     const root=this.attachShadow({mode:'open'});
     root.innerHTML='<style>:host{display:block;position:relative;line-height:0;background:#000}canvas{display:block;width:100%;height:auto;aspect-ratio:960/536;image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-select:none;user-select:none}'
       +'.ctl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;line-height:1}'

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MAX_LENGTH } from "@/lib/messages";
 import { getTracks } from "@/lib/sync";
-import { Huerto } from "./Huerto";
+import { DescubreEscena, Huerto } from "./Huerto";
 import { MensajeBuzon } from "./MensajeBuzon";
 import { Mensajes } from "./Mensajes";
 import { Paseo } from "./Paseo";
@@ -31,7 +31,7 @@ export default async function Home() {
               reproductor. Alto fijo porque el iframe no vive dentro, mide 80px. */}
           <div id="reproductor" className="mx-auto mt-6 h-20 w-full max-w-md" />
           <a href="#huerto" className="mx-auto mt-6 flex flex-col items-center gap-1 text-sm uppercase decoration-2 underline-offset-4 hover:underline">
-            Descubre el huerto
+            <DescubreEscena />
             <span aria-hidden className="motion-safe:animate-bounce">↓</span>
           </a>
           <Mensajes maxLength={MAX_LENGTH} />

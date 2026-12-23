@@ -664,19 +664,6 @@
       "nocturna": false
     },
     {
-      "id": "2PTJGyZ11tvpfDUUp2enxD",
-      "title": "Qué Hay Más Grande Que Este Amor",
-      "artist": "Teo Planell",
-      "spotifyUri": "spotify:track:2PTJGyZ11tvpfDUUp2enxD",
-      "durationSec": 359,
-      "firstSeenAt": "2026-10-26T11:44:05.428Z",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0202f64ce89990f90f8c608bd6",
-      "addedBy": "sirmarcaca",
-      "energy": null,
-      "youtubeId": "xxZ4eT0BUtY",
-      "nocturna": false
-    },
-    {
       "id": "7xr7JJgZXewQsgXfi2LGyN",
       "title": "girasol",
       "artist": "kiut",
@@ -1299,7 +1286,19 @@
       "energy": "animada",
       "nocturna": false,
       "youtubeId": "sAPAmblxYIc"
+    },
+    {
+      "id": "4euxFlxLWVGmZZLyYARTyE",
+      "title": "Spanish Joint",
+      "artist": "D'Angelo",
+      "spotifyUri": "spotify:track:4euxFlxLWVGmZZLyYARTyE",
+      "durationSec": 344,
+      "firstSeenAt": "2026-12-10T10:13:41.173Z",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022b3dc336a7a69293c25d9ade",
+      "energy": "media",
+      "nocturna": false,
+      "youtubeId": "clXS_1NJC_Q"
     }
   ],
-  "lastSyncAt": "2026-11-17T13:06:42.427Z"
+  "lastSyncAt": "2026-12-23T11:59:22.791Z"
 }

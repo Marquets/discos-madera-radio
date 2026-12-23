@@ -11,6 +11,7 @@ import { nowPlaying } from "@/lib/schedule";
 import { BUZON_NUEVO, cambiarBuzon, ESCUCHAR, OIR_ENTRADILLA, type PideEntradilla } from "./buzonEstado";
 import { CambiaCadena } from "./CambiaCadena";
 import { Microfono } from "./Grabadora";
+import { Menu } from "./Menu";
 import { useStored } from "./useStored";
 import { createYoutubePlayer } from "./youtubePlayer";
 
@@ -97,6 +98,15 @@ function loadSpotifyApi() {
   return spotifyApi;
 }
 
+function Altavoz({ muted, className }: { muted: boolean; className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+      {muted ? <path d="M16 9l6 6M22 9l-6 6" /> : <path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" />}
+    </svg>
+  );
+}
+
 /** `cadena` is the channel the server picked these tracks from: a switch rebuilds the player on the new list */
 export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: RadioTrack[]; thanks: string[]; cadena: string; cadenas: CadenaPublica[] }) {
   const container = useRef<HTMLDivElement>(null);
@@ -173,7 +183,9 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         // How far the logo has to travel to sit in the middle of the screen, wherever the page is scrolled
         const logo = document.querySelector('header a[href="/"]')?.getBoundingClientRect();
         if (logo) {
-          root.style.setProperty("--logo-dx", `${innerWidth / 2 - (logo.left + logo.width / 2)}px`);
+          // The middle of what the menu's column leaves free
+          const menu = parseFloat(getComputedStyle(document.body).paddingLeft);
+          root.style.setProperty("--logo-dx", `${(menu + innerWidth) / 2 - (logo.left + logo.width / 2)}px`);
           root.style.setProperty("--logo-dy", `${innerHeight / 2 - (logo.top + logo.height / 2)}px`);
         }
       }
@@ -653,27 +665,46 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         ? `Ahora suena: ${(source === "youtube" && videoTitle) || `${track.title} — ${track.artist}`}${source === "spotify" ? " · ¿Solo oyes 30 segundos? Inicia sesión en open.spotify.com" : ""}${gracias}`
         : `Discos Madera Radio · ${tracks.length} canciones en antena · Pulsa ▶ para sintonizar, o dale al play del reproductor${gracias}`;
 
+  const marquee = (
+    <div className="marquee flex w-max">
+      {[0, 1].map((half) => (
+        <span key={half} className="flex">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="px-4">
+              {ticker}
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+  // The panel's own play button, mute while it sounds; Spotify can't be muted from outside
+  const enMenu = "grid w-14 shrink-0 place-items-center hover:bg-black hover:text-accent";
+  const control =
+    !live && tracks.length > 0 && !playing ? (
+      <button onClick={() => tuneIn.current()} aria-label="Sintonizar la radio" className={enMenu}>
+        <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
+          <path d="M5 2l16 10L5 22z" />
+        </svg>
+      </button>
+    ) : playing && source === "youtube" ? (
+      <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Activar el sonido" : "Silenciar"} className={enMenu}>
+        <Altavoz muted={muted} className="size-7" />
+      </button>
+    ) : null;
+
   return (
     <>
+      <Menu title={live ? "Live" : (track?.title ?? "Discos Madera Radio")} artist={live ? "Directos del colectivo" : (track?.artist ?? `${tracks.length} canciones en antena`)} control={control} ticker={marquee} cadenas={cadenas} />
       <div className="ticker flex items-center bg-black font-mono text-sm uppercase text-accent">
         <p className="sr-only" aria-live="polite">
           {ticker}
         </p>
         <div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap py-2" aria-hidden>
-          <div className="marquee flex w-max">
-            {[0, 1].map((half) => (
-              <span key={half} className="flex">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="px-4">
-                    {ticker}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
+          {marquee}
         </div>
         {/* The channel switch rides here beside the source one; a phone has no room, so its
-            menu carries it instead (NavLinks) */}
+            menu carries it instead (Menu.tsx) */}
         {/* A hairline sets it apart from the Spotify / YouTube pills beside it */}
         <CambiaCadena cadenas={cadenas} className="ml-4 border-r border-accent/30 pr-3 text-xs max-sm:hidden" />
         {/* Phones always play YouTube, so they get no switch */}
@@ -715,10 +746,7 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         )}
         {source === "youtube" && playing && (
           <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Activar el sonido" : "Silenciar"} className="py-2 pl-4 hover:text-white">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
-              {muted ? <path d="M16 9l6 6M22 9l-6 6" /> : <path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" />}
-            </svg>
+            <Altavoz muted={muted} className="size-5" />
           </button>
         )}
         {!live && tracks.length > 0 && !playing && (

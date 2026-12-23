@@ -12,6 +12,9 @@ import { TrackGrid } from "./TrackGrid";
 // The stored list resolves in milliseconds; the playlist refresh happens after the response
 export const instant = false;
 
+// Escondida por ahora: con true vuelven la escena en pixel art y su enlace desde el hero
+const PIXEL_ART: boolean = false;
+
 export default async function Home() {
   const onAir = (await getTracks()).toSorted((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt));
   const latest = onAir.toReversed();
@@ -30,17 +33,19 @@ export default async function Home() {
               mismo que decía el pie "now playing", así que hace de pie además de
               reproductor. Alto fijo porque el iframe no vive dentro, mide 80px. */}
           <div id="reproductor" className="mx-auto mt-6 h-20 w-full max-w-md" />
-          <a href="#huerto" className="mx-auto mt-6 flex flex-col items-center gap-1 text-sm uppercase decoration-2 underline-offset-4 hover:underline">
-            <DescubreEscena />
-            <span aria-hidden className="motion-safe:animate-bounce">↓</span>
-          </a>
+          {PIXEL_ART && (
+            <a href="#huerto" className="mx-auto mt-6 flex flex-col items-center gap-1 text-sm uppercase decoration-2 underline-offset-4 hover:underline">
+              <DescubreEscena />
+              <span aria-hidden className="motion-safe:animate-bounce">↓</span>
+            </a>
+          )}
           <Mensajes maxLength={MAX_LENGTH} />
           {/* El buzón de voz, abajo a la derecha, frente a los mensajes escritos */}
           <MensajeBuzon />
           <Salvapantallas />
         </div>
       )}
-      <Huerto />
+      {PIXEL_ART && <Huerto />}
       <div className="px-4 pt-12 pb-16 sm:px-8">
         {latest.length > 0 && (
           <Link href="/archivo" className="mb-4 ml-auto block w-max text-sm uppercase decoration-2 underline-offset-4 hover:underline">

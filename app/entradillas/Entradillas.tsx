@@ -40,7 +40,7 @@ export function Entradillas({ tracks, inicial }: { tracks: Tema[]; inicial?: str
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:px-8">
-      <h1 className="text-center font-display text-6xl uppercase leading-none sm:text-8xl">Entradillas</h1>
+      <h1 className="text-center font-display uppercase leading-none">Entradillas</h1>
       <p className="text-center">
         Elige una canción y preséntala como lo haría un locutor: graba hasta {MAX_SEC} segundos o sube un audio de hasta {MAX_SUBIDA}. Sonará encima del principio de la
         canción cada vez que salga en la radio.

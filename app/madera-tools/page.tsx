@@ -14,7 +14,7 @@ const TOOLS = [
 export default function ToolsPage() {
   return (
     <div className="px-4 pb-16 sm:px-8">
-      <h1 className="pt-8 pb-10 text-center font-display text-7xl uppercase leading-none sm:text-9xl">Madera Tools</h1>
+      <h1 className="pt-8 pb-10 text-center font-display uppercase leading-none">Madera Tools</h1>
       {/* Two to a row, and a row that is not full sits in the middle rather than to the left */}
       <ul className="mx-auto flex max-w-5xl flex-wrap justify-center gap-x-8 gap-y-12">
         {TOOLS.map((tool) => (

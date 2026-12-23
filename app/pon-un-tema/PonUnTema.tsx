@@ -63,7 +63,7 @@ export function PonUnTema({ playlists }: { playlists: Record<string, string> }) 
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-8 pb-16">
-      <h1 className="text-center font-display text-7xl uppercase leading-none sm:text-8xl">Pon un tema</h1>
+      <h1 className="text-center font-display uppercase leading-none">Pon un tema</h1>
 
       <label className="flex flex-col gap-2">
         <span className="text-sm uppercase">1 · Busca una canción o pega su enlace de Spotify</span>

@@ -8,7 +8,7 @@ const QUE = [
 ];
 
 /**
- * El botón "i" de la cabecera, a la derecha y a la altura del menú: cuenta lo que se puede hacer.
+ * El botón "i" de la cabecera, a la derecha: cuenta lo que se puede hacer.
  * Es un popover del navegador, así que se abre, y se cierra con Esc o tocando fuera, sin nada de
  * JavaScript.
  */
@@ -19,7 +19,7 @@ export function Info() {
         popoverTarget="info-radio"
         aria-label="Qué se puede hacer aquí"
         title="Qué se puede hacer aquí"
-        className="info-radio -m-2 grid size-10 place-items-center justify-self-end transition-colors hover:text-white"
+        className="info-radio col-start-3 row-start-1 -m-2 grid size-10 place-items-center justify-self-end transition-colors hover:text-white"
       >
         {/* Un círculo fino alrededor; el botón es más grande que él para pulsarlo bien con el dedo */}
         <span aria-hidden className="grid size-6 place-items-center rounded-full border border-current">

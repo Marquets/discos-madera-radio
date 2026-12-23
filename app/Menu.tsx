@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import type { CadenaPublica } from "@/lib/cadenas";
+import { CambiaCadena } from "./CambiaCadena";
+
+const LINKS = [
+  { href: "/pon-un-tema", label: "Pon un tema" },
+  { href: "/artistas", label: "Artistas" },
+  { href: "/programas", label: "Programas" },
+  { href: "/live", label: "Live" },
+  { href: "/madera-tools", label: "Madera Tools" },
+  // El archivo queda fuera del menú: se llega desde la portada
+];
+
+const cerrar = () => document.getElementById("menu")?.hidePopover();
+
+const Casa = () => (
+  <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
+    <path d="M12 3 1.5 12.5H5V21h5v-6h4v6h5v-8.5h3.5z" />
+  </svg>
+);
+
+const Flecha = ({ className = "w-8" }: { className?: string }) => (
+  <svg viewBox="0 0 32 16" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+    <path d="M0 8h30M22 1l8 7-8 7" />
+  </svg>
+);
+
+/**
+ * The menu down the left side: folded it's a narrow column, always there, and its arrow unfolds
+ * the whole panel, with what's playing, the pages and the ticker. The panel is a browser popover,
+ * so Esc or a click outside folds it back; globals.css slides it out of the column and, on a wide
+ * screen, makes the page step aside instead of being covered.
+ */
+export function Menu({ title, artist, control, ticker, cadenas }: { title: string; artist: string; control: ReactNode; ticker: ReactNode; cadenas: CadenaPublica[] }) {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <div id="menu-plegado" className="fixed inset-y-0 left-0 z-30 h-svh w-(--rail-w) overflow-y-auto border-r-2 border-black bg-accent p-1 text-black sm:p-2">
+        <div className="flex min-h-full flex-col divide-y-2 divide-black border-2 border-black">
+          <button popoverTarget="menu" aria-label="Desplegar el menú" className="grid h-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
+            <Flecha className="w-6 sm:w-8" />
+          </button>
+          <Link href="/" aria-label="Portada" className="grid h-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
+            <Casa />
+          </Link>
+          {control && <div className="shrink-0 *:h-12 *:w-full">{control}</div>}
+          <nav aria-label="Páginas" className="flex flex-1 flex-col divide-y-2 divide-black">
+            {LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                className="grid flex-auto place-items-center py-2 font-display text-[clamp(0.8rem,2.2svh,1.4rem)] uppercase leading-none whitespace-nowrap hover:bg-black hover:text-accent aria-[current=page]:bg-black aria-[current=page]:text-accent"
+              >
+                <span className="rotate-180 [writing-mode:vertical-rl]">{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+      <div id="menu" popover="auto" className="fixed inset-y-0 right-auto left-0 m-0 h-svh max-h-none w-(--menu-w) max-w-none overflow-y-auto border-r-2 border-black bg-accent p-3 text-black sm:p-5">
+        <div className="flex min-h-full flex-col border-2 border-black">
+          <div className="flex h-16 shrink-0 divide-x-2 divide-black border-b-2 border-black">
+            <Link href="/" onClick={cerrar} aria-label="Portada" className="grid w-14 shrink-0 place-items-center hover:bg-black hover:text-accent">
+              <Casa />
+            </Link>
+            <div className="flex min-w-0 flex-1 flex-col justify-center px-3">
+              <p className="truncate font-bold">{title}</p>
+              <p className="truncate text-xs">{artist}</p>
+            </div>
+            {control}
+            <button onClick={cerrar} aria-label="Cerrar el menú" className="grid w-14 shrink-0 place-items-center text-3xl leading-none hover:bg-black hover:text-accent">
+              ×
+            </button>
+          </div>
+          <nav aria-label="Páginas" className="flex flex-1 flex-col">
+            {LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={cerrar}
+                aria-current={pathname === href ? "page" : undefined}
+                className="menu-fila flex min-h-16 flex-1 items-center justify-between gap-4 border-t-2 border-black bg-accent px-4 first:border-t-0 font-display text-3xl uppercase leading-none aria-[current=page]:bg-black aria-[current=page]:text-accent"
+              >
+                {label}
+                <Flecha />
+              </Link>
+            ))}
+          </nav>
+          {/* On a phone the ticker has no room for the channel switch, so it comes in here */}
+          <CambiaCadena cadenas={cadenas} className="border-t-2 border-black bg-black p-3 text-base text-accent sm:hidden" />
+          <div aria-hidden className="shrink-0 overflow-hidden whitespace-nowrap bg-black py-3 text-sm font-bold uppercase text-accent">
+            {ticker}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

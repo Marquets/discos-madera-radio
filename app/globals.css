@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-space-mono);
-  --font-display: var(--font-anton);
-  --font-mono: var(--font-space-mono);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-outfit);
+  --font-mono: var(--font-outfit);
+}
+
+/* Una sola letra para todo: los titulares se distinguen por el peso. En components, para que
+   font-bold y compañía sigan mandando. */
+@layer components {
+  .font-display {
+    font-weight: 800;
+  }
+
+  .font-mono {
+    font-weight: 400;
+  }
 }
 
 /* Los colores van fuera del inline para que las clases (bg-accent, text-black…) lean la
@@ -13,6 +25,11 @@
   --color-accent: #f89028;
 }
 
+/* Los títulos de página: Outfit es ancha, y así "Entradillas" cabe entero en un móvil */
+main h1.font-display.text-center {
+  font-size: min(6rem, 10vw);
+}
+
 /* Cadenas (lib/cadenas.ts): el script del layout pone data-cadena en <html> antes de pintar.
    Redefinir --color-black tiñe todos los bg-black y text-black. */
 [data-cadena="navidad"] {
@@ -20,25 +37,124 @@
   --color-black: #082a15;
 }
 
-/* Alto del deslizante más la cabecera, que van encima del hero dentro de la banda
-   negra. El hero lo resta del alto de pantalla para acabar justo a una pantalla.
-   Medido sobre la cabecera ya renderizada: en móvil va todo en una fila con el logo
-   más pequeño, y en pantalla grande se le suma el margen del logo
-   (--logo-drop, abajo). Si cambia el relleno o el tamaño del logo, hay que volver a
-   medirlo. */
-:root {
-  --chrome: 9.5rem;
+/* Medidas de la cabecera y del hero. --chrome es el alto del deslizante más la cabecera, que
+   van encima del hero dentro de la banda negra: el hero lo resta del alto de pantalla para
+   acabar justo a una pantalla. Sin el logo son 6rem en móvil y 6.25rem en pantalla grande; si
+   cambia el relleno, hay que volver a medirlo. Van en body, y no en :root, para que se
+   recalculen juntas cuando una página o el reproductor cambia alguna. */
+body {
+  --logo-h: 3.5rem;
+  --logo-drop: 0rem;
+  --chrome: calc(6rem + var(--logo-h) + var(--logo-drop));
+  --menu-w: min(26rem, 100vw);
+  --rail-w: 3rem;
+  /* Lo que el menú le quita a la página: plegado, su columna; desplegado, el panel (abajo) */
+  --aparta: var(--rail-w);
 }
 
-/* Margen con el que el logo baja hasta el magnetófono. Centra en la pantalla el
-   conjunto de logo, magnetófono y reproductor, que mide unas 34.5rem: la mitad más los
-   3.25rem que hay sobre el logo sin margen dan los 20.5rem. Medido con el
-   magnetófono a su ancho máximo; en ventanas estrechas el conjunto es más bajo y
-   queda un poco alto. Programas mide casi lo mismo con el tocadiscos y Coming soon. */
+/* --logo-drop es el margen con el que el logo baja hasta el tocadiscos de Programas: centra en
+   la pantalla el conjunto, que mide unas 34.5rem, contando las 3.25rem que hay sobre el logo. */
 @media (min-width: 640px) {
-  :root {
+  body {
+    --rail-w: 4.5rem;
+    --logo-h: 5rem;
     --logo-drop: max(1rem, 50svh - 20.5rem);
-    --chrome: calc(11.25rem + var(--logo-drop));
+    --chrome: calc(6.25rem + var(--logo-h) + var(--logo-drop));
+  }
+}
+
+/* En la portada el logo manda: se lleva un cuarto de la pantalla, y el magnetófono crece con
+   lo que dejan él y el reproductor (--player-h), hasta --deck-max. Las 12rem son lo fijo:
+   deslizante, "Radio" y márgenes. El magnetófono mide de alto 0.356 veces su ancho (su
+   viewBox, 736 × 262). */
+body:has(:not([style*="display: none"]) > #reproductor) {
+  --logo-h: min(5rem, 19vw);
+
+  @media (min-width: 640px) {
+    --logo-h: min(26svh, (100vw - var(--aparta)) * 0.18);
+    --player-h: 5rem;
+    --deck-max: 56rem;
+    --deck-w: max(16rem, min(var(--deck-max), (100svh - 12rem - var(--logo-h) - var(--player-h)) / 0.356));
+    --logo-drop: max(1rem, (100svh - 4.5rem - var(--logo-h) - var(--player-h) - var(--deck-w) * 0.356) / 2 - 3.25rem);
+
+    &:has(#radio[data-source="youtube"]) {
+      /* YouTube no admite reproductores de menos de 200px */
+      --player-h: clamp(200px, 25svh, 15.75rem);
+    }
+
+    & .hero > figure {
+      max-width: var(--deck-w);
+    }
+
+    &:has(#radio[data-source="youtube"]) #reproductor {
+      max-width: calc(var(--player-h) * 16 / 9);
+    }
+  }
+}
+
+/* El panel del menú (Menu.tsx) se despliega desde su columna. En pantalla grande la página se
+   aparta para hacerle sitio; en las demás la tapa. */
+#menu {
+  translate: calc(var(--rail-w) - 100%) 0;
+  transition:
+    translate 0.4s ease,
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+
+  &:popover-open {
+    translate: 0 0;
+
+    @starting-style {
+      translate: calc(var(--rail-w) - 100%) 0;
+    }
+  }
+}
+
+#menu-plegado {
+  transition: translate 0.4s ease;
+}
+
+body {
+  padding-left: var(--aparta);
+  transition: padding-left 0.4s ease;
+}
+
+/* Debajo del panel, que el tabulador no entre en la columna */
+body:has(#menu:popover-open) #menu-plegado {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  body:has(#menu:popover-open) {
+    --aparta: var(--menu-w);
+
+    /* El texto que pasa ya va al pie del panel */
+    & .ticker .marquee {
+      visibility: hidden;
+    }
+  }
+}
+
+/* Las filas del menú se despegan del panel y dejan ver una sombra dura */
+.menu-fila {
+  transition:
+    translate 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:is(:hover, :focus-visible) {
+    position: relative;
+    translate: -6px -6px;
+    outline: 2px solid var(--color-black);
+    box-shadow: 8px 8px 0 var(--color-black);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu,
+  #menu-plegado,
+  body,
+  .menu-fila {
+    transition: none;
   }
 }
 
@@ -63,11 +179,7 @@
    todo lo que cabe en la pantalla. */
 body:has(:not([style*="display: none"]) > #live) {
   background: var(--color-black);
-  --chrome: 9.5rem;
-
-  @media (min-width: 640px) {
-    --chrome: 11.25rem;
-  }
+  --logo-drop: 0rem;
 }
 
 /* El reproductor de Spotify vive en la plantilla y flota en la esquina, así sigue
@@ -98,7 +210,7 @@ body:has(:not([style*="display: none"]) > #live) {
     --radio-h: 80px;
 
     &:has(#radio[data-source="youtube"]) {
-      --radio-h: 56.25vw;
+      --radio-h: calc((100vw - var(--aparta)) * 0.5625);
     }
 
     &:has(#radio[data-folded]) {
@@ -110,10 +222,10 @@ body:has(:not([style*="display: none"]) > #live) {
     }
 
     #radio {
-      left: 0;
+      left: var(--aparta);
       right: 0;
       bottom: 0;
-      width: 100%;
+      width: auto;
       border-radius: 0;
       transition: translate 0.3s ease;
     }
@@ -138,16 +250,6 @@ body:has(#radio[data-source="youtube"]) #reproductor {
   order: -1;
   margin-top: 0;
   margin-bottom: 1.5rem;
-}
-
-/* El vídeo hace el conjunto unos 10.75rem más alto que con Spotify, así que el logo baja
-   la mitad de eso menos para seguir centrado. --chrome se recalcula aquí porque en :root
-   ya quedó resuelto con el margen de antes. */
-@media (min-width: 640px) {
-  body:has(#radio[data-source="youtube"]) {
-    --logo-drop: max(1rem, 50svh - 25.875rem);
-    --chrome: calc(11.25rem + var(--logo-drop));
-  }
 }
 
 @keyframes marquee {
@@ -192,9 +294,9 @@ html[data-cortinilla] header a[href="/"] svg {
   overflow: visible;
 }
 
-/* Baile: DISCOS y MADERA saltan a destiempo y el conjunto late. El salto va en unidades
-   del SVG: 40 son unos 11px con el logo a su tamaño grande. translate, y no transform,
-   porque DISCOS ya lleva un transform en el SVG para centrarse y uno de CSS lo pisaría. */
+/* Baile: las letras saltan a destiempo, una sí y otra no, y el conjunto late. El salto va en
+   unidades del SVG. translate, y no transform, porque cada letra ya lleva un transform en el
+   SVG para colocarse y uno de CSS lo pisaría. */
 @keyframes salto {
   to {
     translate: 0 -40px;
@@ -211,11 +313,11 @@ html[data-anim="baile"] header a[href="/"] svg {
   animation: latido 0.3s ease-in-out infinite alternate;
 }
 
-html[data-anim="baile"] header a[href="/"] svg > :is(g, path) {
+html[data-anim="baile"] header a[href="/"] svg > g {
   animation: salto 0.3s ease-in-out infinite alternate;
 }
 
-html[data-anim="baile"] header a[href="/"] svg > path {
+html[data-anim="baile"] header a[href="/"] svg > g:nth-of-type(even) {
   animation-delay: -0.3s;
 }
 
@@ -267,31 +369,6 @@ html[data-anim="dibus"] header a[href="/"] svg {
   height: 100%;
   background: var(--color-accent);
   mask: var(--dibu) center / contain no-repeat;
-}
-
-/* El aviso de "¡Añade tu tema!" junto al menú (NavLinks.tsx): late de vez en cuando */
-@keyframes latido {
-  0%,
-  80%,
-  100% {
-    scale: 1;
-  }
-  85% {
-    scale: 1.12;
-  }
-  90% {
-    scale: 0.96;
-  }
-}
-
-.aviso-tema {
-  animation: latido 4s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aviso-tema {
-    animation: none;
-  }
 }
 
 /* Quién trajo la canción (TapeDeck.tsx): de vez en cuando se abre un ojo en el cabezal, que
@@ -485,7 +562,7 @@ html[data-anim="glitch"] header a[href="/"] svg {
   }
 }
 
-html[data-anim="dibujo"] header a[href="/"] svg > :is(g, path) {
+html[data-anim="dibujo"] header a[href="/"] svg > g {
   stroke: currentColor;
   stroke-width: 5;
   stroke-dasharray: 1600;
@@ -516,6 +593,10 @@ header a[href="/"] {
 
 html[data-cortinilla] header a[href="/"] {
   transform: translate(var(--logo-dx, 0), var(--logo-dy, 0)) scale(1.8);
+
+  @media (max-width: 639px) {
+    transform: translate(var(--logo-dx, 0), var(--logo-dy, 0)) scale(1.5);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -528,7 +609,7 @@ html[data-cortinilla] header a[href="/"] {
     transition: none !important;
   }
 
-  html[data-anim] header a[href="/"] :is(svg, svg > g, svg > path),
+  html[data-anim] header a[href="/"] :is(svg, svg > g),
   html[data-anim] header a[href="/"]::before,
   html[data-anim] header a[href="/"]::after {
     animation: none;
@@ -611,9 +692,17 @@ html[data-salvapantallas] {
   overflow: hidden;
   cursor: none;
 
-  & :is(.ticker, header nav, .mensajes-form, .mensajes-lista, .buzon-voz, .info-radio) {
+  & :is(.ticker, .mensajes-form, .mensajes-lista, .buzon-voz, .info-radio) {
     opacity: 0;
     pointer-events: none;
+  }
+
+  & body {
+    --aparta: 0rem;
+  }
+
+  & #menu-plegado {
+    translate: -100% 0;
   }
 
   /* El ojo del cabezal y su "cortesía de" no: queda el cabezal liso */
@@ -623,7 +712,6 @@ html[data-salvapantallas] {
 }
 
 .ticker,
-header nav,
 .mensajes-form,
 .mensajes-lista,
 .buzon-voz,
@@ -696,38 +784,10 @@ header nav,
   }
 }
 
-/* En el salvapantallas el conjunto crece hasta donde deja la pantalla. --deck-w es el ancho
-   del magnetófono, que mide de alto 0.356 veces su ancho (su viewBox, 736 × 262). Lo demás
-   del conjunto mide unos 16.5rem con Spotify (logo grande, "Radio", márgenes y los 80px del
-   reproductor) y otros 12.75rem más con el vídeo de YouTube encima; sobre el logo quedan
-   3.25rem. --logo-drop lo centra en la pantalla, como fuera del salvapantallas. */
+/* En el salvapantallas el magnetófono puede crecer más */
 @media (min-width: 640px) {
-  html[data-salvapantallas] {
-    --deck-w: min(64vw, calc((100svh - 21rem) / 0.356));
-    --logo-drop: max(1rem, calc((100svh - 16.5rem - var(--deck-w) * 0.356) / 2 - 3.25rem));
-
-    & body:has(#radio[data-source="youtube"]) {
-      --deck-w: min(64vw, calc((100svh - 33.75rem) / 0.356));
-      --logo-drop: max(1rem, calc((100svh - 29.25rem - var(--deck-w) * 0.356) / 2 - 3.25rem));
-    }
-
-    /* El vídeo encoge a 20rem (11.25rem de alto) para que el magnetófono crezca como con
-       Spotify; el reproductor va anclado al hueco y lo sigue sin recargarse */
-    & body:has(#radio[data-source="youtube"]) #reproductor {
-      max-width: 20rem;
-    }
-
-    & header a[href="/"] svg {
-      height: 7rem;
-    }
-
-    & .hero > figure {
-      max-width: var(--deck-w);
-    }
-
-    & body:not(:has(#radio[data-source="youtube"])) #reproductor {
-      max-width: 36rem;
-    }
+  html[data-salvapantallas] body:has(#reproductor) {
+    --deck-max: 64vw;
   }
 
   header a[href="/"] svg,

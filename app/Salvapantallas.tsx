@@ -23,6 +23,7 @@ export function Salvapantallas() {
       if (!isScreen() || !radioOn()) return arm();
       // The hero is exactly one screen tall from the top, so that's the frame
       scrollTo({ top: 0 });
+      document.getElementById("menu")?.hidePopover();
       root.setAttribute(ATTR, "");
       // The deck puts its trunk back between the reels, whatever drawing a hover left there (TapeDeck.tsx)
       dispatchEvent(new Event("radio:salvapantallas"));

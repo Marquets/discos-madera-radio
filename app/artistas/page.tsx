@@ -6,7 +6,7 @@ export default async function ArtistsPage() {
 
   return (
     <div className="px-4 pb-16 sm:px-8">
-      <h1 className="pt-8 pb-10 text-center font-display text-7xl uppercase leading-none sm:text-9xl">Artistas</h1>
+      <h1 className="pt-8 pb-10 text-center font-display uppercase leading-none">Artistas</h1>
       {releases.length ? (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {releases.map((r) => (

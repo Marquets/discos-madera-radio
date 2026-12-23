@@ -7,7 +7,7 @@ const link = "underline decoration-2 underline-offset-4";
 export default function PrivacidadPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:px-8">
-      <h1 className="pb-4 text-center font-display text-6xl uppercase leading-none sm:text-8xl">Privacidad</h1>
+      <h1 className="pb-4 text-center font-display uppercase leading-none">Privacidad</h1>
       <p>Discos Madera Radio es una web hecha entre amigos, sin cuentas, sin anuncios y sin analítica. Esto es todo lo que guarda y usa.</p>
 
       <h2 className="font-display text-3xl uppercase">Lo que guarda la web</h2>

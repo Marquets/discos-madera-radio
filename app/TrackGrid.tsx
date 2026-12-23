@@ -15,7 +15,7 @@ export function TrackGrid({ tracks }: { tracks: Track[] }) {
                 <Image src={t.cover} alt="" fill sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />
               )}
             </div>
-            <h3 className="w-full wrap-break-word font-display text-xl uppercase leading-tight decoration-2 group-hover:underline">
+            <h3 className="w-full wrap-break-word font-display text-base uppercase sm:text-xl leading-tight decoration-2 group-hover:underline">
               {t.title}
               <br />
               {shortDate(t.firstSeenAt)}

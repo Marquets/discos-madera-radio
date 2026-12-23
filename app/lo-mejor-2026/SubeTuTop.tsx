@@ -72,7 +72,7 @@ export function SubeTuTop() {
                     aria-label={`Comentario del disco número ${i + 1}`}
                     value={d.comment}
                     onChange={(e) => setDiscos(discos.with(i, { ...d, comment: e.target.value }))}
-                    className={`${campo} text-sm`}
+                    className={`${campo} text-sm max-sm:text-base`}
                   />
                 </div>
               </div>

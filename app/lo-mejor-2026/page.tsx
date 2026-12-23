@@ -26,7 +26,7 @@ async function Aprobados() {
 export default function LoMejor2026Page() {
   return (
     <>
-      <div className="boom relative isolate flex min-h-[calc(100svh-var(--chrome))] flex-col items-start justify-end gap-4 overflow-hidden bg-black px-4 pt-10 pb-10 text-accent sm:px-8">
+      <div className="boom relative isolate flex min-h-[calc(100svh-var(--chrome)-var(--radio-h,0px))] flex-col items-start justify-end gap-4 overflow-hidden bg-black px-4 pt-10 pb-10 text-accent sm:px-8">
         <Suspense>
           <Portadas />
         </Suspense>

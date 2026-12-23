@@ -125,7 +125,7 @@ export function Mensajes({ maxLength }: { maxLength: number }) {
       {/* Abajo a la izquierda del hero, fuera del flujo, para no mover el conjunto centrado */}
       <div tabIndex={-1} data-abierto={open || undefined} className="mensajes-form absolute bottom-4 left-4 flex w-[min(28rem,calc(100%-2rem))] flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase sm:left-8">
         {!open && (
-          <button onClick={() => setOpen(true)} aria-expanded={false} className="py-1.5 hover:text-white">
+          <button onClick={() => setOpen(true)} aria-expanded={false} className="py-1.5 hover:text-white max-sm:py-3">
             + Deja un mensaje
           </button>
         )}
@@ -143,15 +143,15 @@ export function Mensajes({ maxLength }: { maxLength: number }) {
             maxLength={maxLength}
             placeholder="Tu mensaje"
             aria-label="Deja un mensaje"
-            className="min-w-0 flex-1 border border-accent bg-black px-2 py-1.5 text-accent placeholder:text-accent/50 focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-w-0 flex-1 border border-accent bg-black px-2 py-1.5 text-accent max-sm:text-base placeholder:text-accent/50 focus-visible:outline-2 focus-visible:outline-accent"
           />
-          <button className="bg-accent px-3 py-1.5 font-bold text-black hover:bg-white">Enviar</button>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar" className="px-1 py-1.5 text-base leading-none hover:text-white">
+          <button className="bg-accent px-3 py-1.5 font-bold text-black hover:bg-white max-sm:py-2.5">Enviar</button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar" className="px-1 py-1.5 text-base leading-none hover:text-white max-sm:px-3 max-sm:py-2.5">
             ×
           </button>
         </form>
         {!open && (
-          <button onClick={toggle} aria-pressed={hidden} className="py-1.5 text-accent/60 hover:text-white">
+          <button onClick={toggle} aria-pressed={hidden} className="py-1.5 text-accent/60 hover:text-white max-sm:py-3">
             {hidden ? "Ver mensajes" : "Ocultar mensajes"}
           </button>
         )}

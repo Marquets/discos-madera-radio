@@ -64,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 pb-6 pt-4 font-display text-xl uppercase leading-none sm:items-start sm:px-8 sm:text-2xl">
             {/* Equal 1fr side columns keep the logo centred; the left one stays empty, as the menu
-                has its own column (Menu.tsx), and the right one holds the info button. */}
+                has its own column or bar (Menu.tsx), and the right one holds the info button. */}
             <Link href="/" className="col-start-2 row-start-1 flex flex-col items-center gap-1">
               <Logo className="h-(--logo-h) w-auto" />
               <span className="rotulo-radio font-mono text-xs tracking-[0.5em] sm:text-sm">Radio</span>
@@ -74,12 +74,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <main>{children}</main>
         {/* YouTube's API terms ask for a link to theirs and a privacy policy that points to Google's */}
-        <footer className="flex flex-wrap justify-center gap-x-4 gap-y-1 px-4 pb-6 font-mono text-[10px] uppercase sm:px-8">
-          <span>Usa los servicios de la API de YouTube</span>
-          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-6 font-mono text-[10px] uppercase sm:px-8">
+          <span className="text-center max-sm:w-full">Usa los servicios de la API de YouTube</span>
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2 max-sm:py-3">
             Condiciones de YouTube
           </a>
-          <Link href="/privacidad" className="underline underline-offset-2">
+          <Link href="/privacidad" className="underline underline-offset-2 max-sm:py-3">
             Privacidad
           </Link>
         </footer>

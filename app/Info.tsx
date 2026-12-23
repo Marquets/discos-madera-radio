@@ -37,7 +37,7 @@ export function Info() {
       >
         <div className="mb-3 flex items-start justify-between gap-4">
           <h2 className="font-display text-2xl uppercase leading-none">Lo nuevo</h2>
-          <button popoverTarget="info-radio" popoverTargetAction="hide" aria-label="Cerrar" className="text-base leading-none hover:text-white">
+          <button popoverTarget="info-radio" popoverTargetAction="hide" aria-label="Cerrar" className="-m-3 p-3 text-base leading-none hover:text-white">
             ×
           </button>
         </div>

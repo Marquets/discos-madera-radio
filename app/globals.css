@@ -48,13 +48,16 @@ main h1.font-display.text-center {
    van encima del hero dentro de la banda negra: el hero lo resta del alto de pantalla para
    acabar justo a una pantalla. Sin el logo son 6rem en móvil y 6.25rem en pantalla grande; si
    cambia el relleno, hay que volver a medirlo. Van en body, y no en :root, para que se
-   recalculen juntas cuando una página o el reproductor cambia alguna. */
+   recalculen juntas cuando una página o el reproductor cambia alguna.
+   El menú plegado es una barra abajo en el móvil (--rail-h, que también cuenta en --chrome) y una
+   columna a la izquierda en lo demás (--rail-w). */
 body {
   --logo-h: 3.5rem;
   --logo-drop: 0rem;
-  --chrome: calc(6rem + var(--logo-h) + var(--logo-drop));
-  --menu-w: min(26rem, 100vw);
-  --rail-w: 3rem;
+  --rail-w: 0rem;
+  --rail-h: 3rem;
+  --chrome: calc(6rem + var(--logo-h) + var(--logo-drop) + var(--rail-h));
+  --menu-w: 100vw;
   /* Lo que el menú le quita a la página: plegado, su columna; desplegado, el panel (abajo) */
   --aparta: var(--rail-w);
 }
@@ -64,6 +67,8 @@ body {
 @media (min-width: 640px) {
   body {
     --rail-w: 4.5rem;
+    --rail-h: 0rem;
+    --menu-w: min(26rem, 100vw);
     --logo-h: 5rem;
     --logo-drop: max(1rem, 50svh - 20.5rem);
     --chrome: calc(6.25rem + var(--logo-h) + var(--logo-drop));
@@ -75,7 +80,7 @@ body {
    deslizante, "Radio" y márgenes. El magnetófono mide de alto 0.356 veces su ancho (su
    viewBox, 736 × 262). */
 body:has(:not([style*="display: none"]) > #reproductor) {
-  --logo-h: min(5rem, 19vw);
+  --logo-h: min(6rem, 24vw);
 
   @media (min-width: 640px) {
     --logo-h: min(26svh, (100vw - var(--aparta)) * 0.18);
@@ -99,10 +104,11 @@ body:has(:not([style*="display: none"]) > #reproductor) {
   }
 }
 
-/* El panel del menú (Menu.tsx) se despliega desde su columna. En pantalla grande la página se
-   aparta para hacerle sitio; en las demás la tapa. */
+/* El panel del menú (Menu.tsx) se despliega desde su columna, o hacia arriba desde su barra en el
+   móvil. En pantalla grande la página se aparta para hacerle sitio; en las demás la tapa. */
 #menu {
-  translate: calc(var(--rail-w) - 100%) 0;
+  --plegado: 0 calc(100% - var(--rail-h));
+  translate: var(--plegado);
   transition:
     translate 0.4s ease,
     overlay 0.4s allow-discrete,
@@ -112,8 +118,12 @@ body:has(:not([style*="display: none"]) > #reproductor) {
     translate: 0 0;
 
     @starting-style {
-      translate: calc(var(--rail-w) - 100%) 0;
+      translate: var(--plegado);
     }
+  }
+
+  @media (min-width: 640px) {
+    --plegado: calc(var(--rail-w) - 100%) 0;
   }
 }
 
@@ -123,6 +133,7 @@ body:has(:not([style*="display: none"]) > #reproductor) {
 
 body {
   padding-left: var(--aparta);
+  padding-bottom: var(--rail-h);
   transition: padding-left 0.4s ease;
 }
 
@@ -205,19 +216,26 @@ body:has(:not([style*="display: none"]) > #live) {
     right: auto;
     bottom: auto;
     width: anchor-size(width);
+    height: anchor-size(height);
     box-shadow: none;
   }
 }
 
-/* En el móvil, fuera de la portada, el reproductor flotante tapaba lo que hubiera debajo:
-   se pega abajo a todo el ancho, se puede plegar fuera de la pantalla (sigue sonando) y la
-   página deja sitio debajo para que no tape lo último. --radio-h es lo que ocupa. */
-@media (max-width: 639px) {
+/* En el móvil, también apaisado, fuera de la portada, el reproductor flotante tapaba lo que hubiera debajo:
+   se pega sobre la barra del menú a todo el ancho, se puede plegar detrás de ella (sigue
+   sonando) y la página deja sitio debajo para que no tape lo último. --radio-h es lo que ocupa.
+   Con YouTube, nunca menos de 200px: por debajo no admite el reproductor. */
+@media (max-width: 639px), (max-height: 500px) {
   body:not(:has(:not([style*="display: none"]) > #reproductor)):has(#radio[data-on]) {
-    --radio-h: 80px;
+    --radio-alto: 80px;
+    --radio-h: var(--radio-alto);
 
     &:has(#radio[data-source="youtube"]) {
-      --radio-h: calc((100vw - var(--aparta)) * 0.5625);
+      --radio-alto: max(200px, 56.25vw);
+
+      @media (min-width: 640px) {
+        --radio-alto: 200px;
+      }
     }
 
     &:has(#radio[data-folded]) {
@@ -229,12 +247,19 @@ body:has(:not([style*="display: none"]) > #live) {
     }
 
     #radio {
-      left: var(--aparta);
+      left: 0;
       right: 0;
-      bottom: 0;
-      width: auto;
+      bottom: var(--rail-h);
+      width: 100%;
+      height: var(--radio-alto);
       border-radius: 0;
       transition: translate 0.3s ease;
+
+      /* Apaisado no cabe a todo el ancho: se queda en la esquina */
+      @media (min-width: 640px) {
+        left: auto;
+        width: calc(200px * 16 / 9);
+      }
     }
 
     #radio[data-folded] {
@@ -243,7 +268,7 @@ body:has(:not([style*="display: none"]) > #live) {
 
     .radio-toggle {
       display: flex;
-      bottom: var(--radio-h);
+      bottom: calc(var(--radio-h) + var(--rail-h));
       transition: bottom 0.3s ease;
     }
   }
@@ -253,6 +278,7 @@ body:has(:not([style*="display: none"]) > #live) {
    de Spotify, y sube entre el logo y el magnetófono para que se vea */
 body:has(#radio[data-source="youtube"]) #reproductor {
   height: auto;
+  min-height: 200px;
   aspect-ratio: 16 / 9;
   order: -1;
   margin-top: 0;

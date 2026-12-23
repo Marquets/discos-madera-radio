@@ -697,7 +697,7 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
           </button>
           {/* Comes out on hover: to the right of the folded column (fixed, or the column's scroll
               would clip it), over the song's name in the open panel. A phone has its own buttons. */}
-          <label className="fixed left-[calc(var(--rail-w)-0.75rem)] hidden h-12 pl-3 group-hover/vol:flex group-has-focus-visible/vol:flex group-active/vol:flex pointer-coarse:hidden! in-[#menu]:absolute in-[#menu]:right-full in-[#menu]:left-auto in-[#menu]:h-full in-[#menu]:pl-0">
+          <label className="fixed left-[calc(var(--rail-w)-0.75rem)] hidden h-12 pl-3 group-hover/vol:flex group-has-focus-visible/vol:flex group-active/vol:flex pointer-coarse:hidden! max-sm:in-[#menu-plegado]:hidden! in-[#menu]:absolute in-[#menu]:right-full in-[#menu]:left-auto in-[#menu]:h-full in-[#menu]:pl-0">
             <span className="flex items-center border-2 border-black bg-accent px-3 in-[#menu]:border-y-0 in-[#menu]:border-r-0">
               <input type="range" min={0} max={100} value={volume} onChange={(e) => setStoredVolume(e.target.value)} aria-label="Volumen" className="w-28 accent-black" />
             </span>
@@ -771,7 +771,7 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
         className={`fixed right-4 bottom-4 z-10 w-[min(360px,calc(100%-2rem))] overflow-hidden rounded-xl shadow-xl empty:hidden ${source === "youtube" ? "aspect-video" : ""} ${current === null ? "invisible" : ""}`}
       />
       {/* Only shown by globals.css, on a phone and away from the front page */}
-      <button onClick={() => setFolded(!folded)} aria-expanded={!folded} aria-controls="radio" className="radio-toggle fixed right-3 z-10 hidden items-center rounded-t-md bg-black px-3 py-1.5 font-mono text-xs uppercase text-accent">
+      <button onClick={() => setFolded(!folded)} aria-expanded={!folded} aria-controls="radio" className="radio-toggle fixed right-3 z-10 hidden items-center rounded-t-md bg-black px-3 py-2.5 font-mono text-xs uppercase text-accent">
         {folded ? "▴ Reproductor" : "▾ Ocultar"}
       </button>
     </>

@@ -42,9 +42,11 @@ export function Nieve({ en }: { en: string[] }) {
     };
 
     const resize = () => {
+      // A phone's address bar hiding on scroll also fires resize; the canvas (lvh) doesn't change, so neither does the snow
+      if (canvas.clientWidth === w && canvas.clientHeight === h) return;
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      w = innerWidth;
-      h = innerHeight;
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -83,5 +85,5 @@ export function Nieve({ en }: { en: string[] }) {
   }, [nieva]);
 
   if (!nieva) return null;
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[5] h-full w-full" />;
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[5] h-lvh w-full" />;
 }

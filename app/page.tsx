@@ -48,7 +48,7 @@ export default async function Home() {
       {PIXEL_ART && <Huerto />}
       <div className="px-4 pt-12 pb-16 sm:px-8">
         {latest.length > 0 && (
-          <Link href="/archivo" className="mb-4 ml-auto block w-max text-sm uppercase decoration-2 underline-offset-4 hover:underline">
+          <Link href="/archivo" className="mb-4 ml-auto block w-max text-sm uppercase decoration-2 underline-offset-4 hover:underline max-sm:py-3">
             Ver el archivo →
           </Link>
         )}

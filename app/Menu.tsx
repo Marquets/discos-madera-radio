@@ -30,9 +30,10 @@ const Flecha = ({ className = "w-8" }: { className?: string }) => (
 );
 
 /**
- * The menu down the left side: folded it's a narrow column, always there, and its arrow unfolds
+ * The menu down the left side: folded it's a narrow column (on a phone, a bar along the bottom,
+ * within reach of the thumb, whose pages scroll sideways), always there, and its arrow unfolds
  * the whole panel, with what's playing, the pages and the ticker. The panel is a browser popover,
- * so Esc or a click outside folds it back; globals.css slides it out of the column and, on a wide
+ * so Esc or a click outside folds it back; globals.css slides it out of the column or bar and, on a wide
  * screen, makes the page step aside instead of being covered.
  */
 export function Menu({ title, artist, controles, ticker, cadenas }: { title: string; artist: string; controles: ReactNode; ticker: ReactNode; cadenas: CadenaPublica[] }) {
@@ -40,30 +41,30 @@ export function Menu({ title, artist, controles, ticker, cadenas }: { title: str
 
   return (
     <>
-      <div id="menu-plegado" className="fixed inset-y-0 left-0 z-30 h-svh w-(--rail-w) overflow-y-auto border-r-2 border-black bg-accent p-1 text-black sm:p-2">
-        <div className="flex min-h-full flex-col divide-y-2 divide-black border-2 border-black">
-          <button popoverTarget="menu" aria-label="Desplegar el menú" className="grid h-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
-            <Flecha className="w-6 sm:w-8" />
+      <div id="menu-plegado" className="fixed inset-x-0 bottom-0 z-30 h-(--rail-h) border-t-2 border-black bg-accent text-black sm:inset-y-0 sm:right-auto sm:h-svh sm:w-(--rail-w) sm:overflow-y-auto sm:border-t-0 sm:border-r-2 sm:p-2">
+        <div className="flex h-full divide-x-2 divide-black sm:h-auto sm:min-h-full sm:flex-col sm:divide-x-0 sm:divide-y-2 sm:border-2 sm:border-black">
+          <button popoverTarget="menu" aria-label="Desplegar el menú" className="grid w-12 shrink-0 sm:h-12 sm:w-auto place-items-center hover:bg-black hover:text-accent">
+            <Flecha className="w-6 max-sm:-rotate-90 sm:w-8" />
           </button>
-          <Link href="/" aria-label="Portada" className="grid h-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
+          <Link href="/" aria-label="Portada" className="grid w-12 shrink-0 sm:h-12 sm:w-auto place-items-center hover:bg-black hover:text-accent">
             <Casa />
           </Link>
-          <div className="shrink-0 divide-y-2 divide-black *:h-12 *:w-full empty:hidden">{controles}</div>
-          <nav aria-label="Páginas" className="flex flex-1 flex-col divide-y-2 divide-black">
+          <div className="flex shrink-0 divide-x-2 divide-black empty:hidden sm:block sm:divide-x-0 sm:divide-y-2 sm:*:h-12 sm:*:w-full">{controles}</div>
+          <nav aria-label="Páginas" className="flex min-w-0 flex-1 divide-x-2 divide-black max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:flex-col sm:divide-x-0 sm:divide-y-2">
             {LINKS.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
-                className="grid flex-auto place-items-center py-2 font-display text-[clamp(0.8rem,2.2svh,1.4rem)] uppercase leading-none whitespace-nowrap hover:bg-black hover:text-accent aria-[current=page]:bg-black aria-[current=page]:text-accent"
+                className="grid flex-auto place-items-center px-5 font-display text-base sm:px-0 sm:py-2 sm:text-[clamp(0.8rem,2.2svh,1.4rem)] uppercase leading-none whitespace-nowrap hover:bg-black hover:text-accent aria-[current=page]:bg-black aria-[current=page]:text-accent"
               >
-                <span className="rotate-180 [writing-mode:vertical-rl]">{label}</span>
+                <span className="sm:rotate-180 sm:[writing-mode:vertical-rl]">{label}</span>
               </Link>
             ))}
           </nav>
         </div>
       </div>
-      <div id="menu" popover="auto" className="fixed inset-y-0 right-auto left-0 m-0 h-svh max-h-none w-(--menu-w) max-w-none overflow-y-auto border-r-2 border-black bg-accent p-3 text-black sm:p-5">
+      <div id="menu" popover="auto" className="fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-(--menu-w) max-w-none overflow-y-auto border-r-2 border-black bg-accent p-3 text-black sm:p-5">
         <div className="flex min-h-full flex-col border-2 border-black">
           <div className="flex h-16 shrink-0 divide-x-2 divide-black border-b-2 border-black">
             <Link href="/" onClick={cerrarMenu} aria-label="Portada" className="grid w-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
@@ -93,7 +94,7 @@ export function Menu({ title, artist, controles, ticker, cadenas }: { title: str
             ))}
           </nav>
           {/* On a phone the ticker has no room for the channel switch, so it comes in here */}
-          <CambiaCadena cadenas={cadenas} className="border-t-2 border-black bg-black p-3 text-base text-accent sm:hidden" />
+          <CambiaCadena cadenas={cadenas} className="border-t-2 border-black bg-black p-3 text-base text-accent *:py-2 sm:hidden" />
           <div aria-hidden className="shrink-0 overflow-hidden whitespace-nowrap bg-black py-3 text-sm uppercase text-accent">
             {ticker}
           </div>

@@ -11,7 +11,7 @@ import { nowPlaying } from "@/lib/schedule";
 import { BUZON_NUEVO, cambiarBuzon, ESCUCHAR, OIR_ENTRADILLA, type PideEntradilla } from "./buzonEstado";
 import { CambiaCadena } from "./CambiaCadena";
 import { Microfono } from "./Grabadora";
-import { Menu } from "./Menu";
+import { cerrarMenu, Menu } from "./Menu";
 import { useStored } from "./useStored";
 import { createYoutubePlayer } from "./youtubePlayer";
 
@@ -678,24 +678,43 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
       ))}
     </div>
   );
-  // The panel's own play button, mute while it sounds; Spotify can't be muted from outside
-  const enMenu = "grid w-14 shrink-0 place-items-center hover:bg-black hover:text-accent";
-  const control =
-    !live && tracks.length > 0 && !playing ? (
-      <button onClick={() => tuneIn.current()} aria-label="Sintonizar la radio" className={enMenu}>
-        <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
-          <path d="M5 2l16 10L5 22z" />
-        </svg>
-      </button>
-    ) : playing && source === "youtube" ? (
-      <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Activar el sonido" : "Silenciar"} className={enMenu}>
-        <Altavoz muted={muted} className="size-7" />
-      </button>
-    ) : null;
+  // Play, or the volume once it sounds, and the mic: they live in the menu (Menu.tsx)
+  const enMenu = "grid w-12 shrink-0 place-items-center hover:bg-black hover:text-accent";
+  const controles = (
+    <>
+      {!live && tracks.length > 0 && !playing && (
+        <button onClick={() => tuneIn.current()} aria-label="Sintonizar la radio" className={enMenu}>
+          <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
+            <path d="M5 2l16 10L5 22z" />
+          </svg>
+        </button>
+      )}
+      {/* Spotify's embed can't be turned down or muted from outside, so only YouTube gets it */}
+      {playing && source === "youtube" && (
+        <div className="group/vol relative flex w-12 shrink-0">
+          <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Activar el sonido" : "Silenciar"} className="grid w-full place-items-center hover:bg-black hover:text-accent">
+            <Altavoz muted={muted} className="size-7" />
+          </button>
+          {/* Comes out on hover: to the right of the folded column (fixed, or the column's scroll
+              would clip it), over the song's name in the open panel. A phone has its own buttons. */}
+          <label className="fixed left-[calc(var(--rail-w)-0.75rem)] hidden h-12 pl-3 group-hover/vol:flex group-has-focus-visible/vol:flex group-active/vol:flex pointer-coarse:hidden! in-[#menu]:absolute in-[#menu]:right-full in-[#menu]:left-auto in-[#menu]:h-full in-[#menu]:pl-0">
+            <span className="flex items-center border-2 border-black bg-accent px-3 in-[#menu]:border-y-0 in-[#menu]:border-r-0">
+              <input type="range" min={0} max={100} value={volume} onChange={(e) => setStoredVolume(e.target.value)} aria-label="Volumen" className="w-28 accent-black" />
+            </span>
+          </label>
+        </div>
+      )}
+      {playing && track && (
+        <Link href={`/entradillas?tema=${track.id}`} onClick={cerrarMenu} aria-label={`Grabar una entradilla para ${track.title}`} title="Graba una entradilla para esta canción" className={enMenu}>
+          <Microfono className="size-6" />
+        </Link>
+      )}
+    </>
+  );
 
   return (
     <>
-      <Menu title={live ? "Live" : (track?.title ?? "Discos Madera Radio")} artist={live ? "Directos del colectivo" : (track?.artist ?? `${tracks.length} canciones en antena`)} control={control} ticker={marquee} cadenas={cadenas} />
+      <Menu title={live ? "Live" : (track?.title ?? "Discos Madera Radio")} artist={live ? "Directos del colectivo" : (track?.artist ?? `${tracks.length} canciones en antena`)} controles={controles} ticker={marquee} cadenas={cadenas} />
       <div className="ticker flex items-center bg-black font-mono text-sm uppercase text-accent">
         <p className="sr-only" aria-live="polite">
           {ticker}
@@ -728,36 +747,10 @@ export function RadioPlayer({ tracks, thanks, cadena, cadenas }: { tracks: Radio
             ))}
           </div>
         )}
-        {/* Spotify's embed can't be turned down from outside, so only YouTube gets a slider */}
-        {!live && source === "youtube" && (
-          // A phone has its own volume buttons, and the ticker needs the room
-          <label className="hidden items-center gap-2 pl-4 text-xs sm:flex">
-            <span aria-hidden>Vol</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={volume}
-              onChange={(e) => setStoredVolume(e.target.value)}
-              aria-label="Volumen"
-              className="w-20 accent-accent"
-            />
-          </label>
-        )}
-        {source === "youtube" && playing && (
-          <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Activar el sonido" : "Silenciar"} className="py-2 pl-4 hover:text-white">
-            <Altavoz muted={muted} className="size-5" />
-          </button>
-        )}
         {!live && tracks.length > 0 && !playing && (
           <button onClick={() => tuneIn.current()} aria-label="Sintonizar la radio" className="py-2 pl-4 pr-6 text-lg leading-none hover:text-white">
             ▶
           </button>
-        )}
-        {playing && track && (
-          <Link href={`/entradillas?tema=${track.id}`} aria-label={`Grabar una entradilla para ${track.title}`} title="Graba una entradilla para esta canción" className="py-2 pl-4 hover:text-white">
-            <Microfono className="size-4" />
-          </Link>
         )}
         {playing && (
           <span className="flex items-center gap-2 pl-4 pr-6 text-xs font-bold">

@@ -25,6 +25,13 @@
   --color-accent: #f89028;
 }
 
+/* El deslizante conserva la letra de máquina, arriba (también en sus botones) y al pie del menú */
+.marquee,
+.ticker,
+.ticker .font-mono {
+  font-family: var(--font-space-mono);
+}
+
 /* Los títulos de página: Outfit es ancha, y así "Entradillas" cabe entero en un móvil */
 main h1.font-display.text-center {
   font-size: min(6rem, 10vw);
@@ -282,6 +289,45 @@ body:has(#radio[data-source="youtube"]) #reproductor {
   top: var(--cy);
   transform: translate(-50%, -50%);
   animation: ir-y-volver linear infinite alternate;
+}
+
+/* El logo (Logo.tsx) va entero hasta que le pasa el cursor por encima: entonces se rompe, cada
+   letra sale despedida a su sitio y asoman sus ecos. También en las cortinillas, y siempre donde
+   no hay cursor. */
+header a[href="/"] svg use {
+  transform: translate(var(--entera));
+  transition:
+    transform 0.35s cubic-bezier(0.2, 2.2, 0.4, 1),
+    opacity 0.1s;
+}
+
+header a[href="/"] svg .eco {
+  fill: var(--color-black);
+  stroke: currentColor;
+  stroke-width: 3;
+  opacity: 0;
+}
+
+:is(header a[href="/"]:is(:hover, :focus-visible), html[data-cortinilla] header a[href="/"]) svg use {
+  transform: translate(var(--rota)) rotate(var(--giro));
+  opacity: 1;
+}
+
+@media (hover: none) {
+  header a[href="/"] svg use {
+    transform: translate(var(--rota)) rotate(var(--giro));
+    opacity: 1;
+  }
+
+  header a[href="/"] svg .eco {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header a[href="/"] svg use {
+    transition: none;
+  }
 }
 
 /* Mientras suena una cortinilla el logo, ya en el centro, hace una de estas animaciones,

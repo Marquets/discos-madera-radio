@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Outfit, Space_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { abiertas, COOKIE, COOKIE_VER, elegirCadena } from "@/lib/cadenas";
@@ -14,6 +14,8 @@ import { RadioPlayer } from "./RadioPlayer";
 import "./globals.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
+// Only for the ticker, at the top and at the foot of the menu
+const spaceMono = Space_Mono({ variable: "--font-space-mono", weight: ["400", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Discos Madera Radio",
@@ -49,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const cadenas = enAntena();
   return (
     // suppressHydrationWarning: PintaCadena adds data-cadena before React hydrates
-    <html lang="es" className={`${outfit.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="es" className={`${outfit.variable} ${spaceMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <PintaCadena />
       </head>

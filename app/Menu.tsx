@@ -15,7 +15,7 @@ const LINKS = [
   // El archivo queda fuera del menú: se llega desde la portada
 ];
 
-const cerrar = () => document.getElementById("menu")?.hidePopover();
+export const cerrarMenu = () => document.getElementById("menu")?.hidePopover();
 
 const Casa = () => (
   <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
@@ -35,7 +35,7 @@ const Flecha = ({ className = "w-8" }: { className?: string }) => (
  * so Esc or a click outside folds it back; globals.css slides it out of the column and, on a wide
  * screen, makes the page step aside instead of being covered.
  */
-export function Menu({ title, artist, control, ticker, cadenas }: { title: string; artist: string; control: ReactNode; ticker: ReactNode; cadenas: CadenaPublica[] }) {
+export function Menu({ title, artist, controles, ticker, cadenas }: { title: string; artist: string; controles: ReactNode; ticker: ReactNode; cadenas: CadenaPublica[] }) {
   const pathname = usePathname();
 
   return (
@@ -48,7 +48,7 @@ export function Menu({ title, artist, control, ticker, cadenas }: { title: strin
           <Link href="/" aria-label="Portada" className="grid h-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
             <Casa />
           </Link>
-          {control && <div className="shrink-0 *:h-12 *:w-full">{control}</div>}
+          <div className="shrink-0 divide-y-2 divide-black *:h-12 *:w-full empty:hidden">{controles}</div>
           <nav aria-label="Páginas" className="flex flex-1 flex-col divide-y-2 divide-black">
             {LINKS.map(({ href, label }) => (
               <Link
@@ -66,15 +66,15 @@ export function Menu({ title, artist, control, ticker, cadenas }: { title: strin
       <div id="menu" popover="auto" className="fixed inset-y-0 right-auto left-0 m-0 h-svh max-h-none w-(--menu-w) max-w-none overflow-y-auto border-r-2 border-black bg-accent p-3 text-black sm:p-5">
         <div className="flex min-h-full flex-col border-2 border-black">
           <div className="flex h-16 shrink-0 divide-x-2 divide-black border-b-2 border-black">
-            <Link href="/" onClick={cerrar} aria-label="Portada" className="grid w-14 shrink-0 place-items-center hover:bg-black hover:text-accent">
+            <Link href="/" onClick={cerrarMenu} aria-label="Portada" className="grid w-12 shrink-0 place-items-center hover:bg-black hover:text-accent">
               <Casa />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col justify-center px-3">
               <p className="truncate font-bold">{title}</p>
               <p className="truncate text-xs">{artist}</p>
             </div>
-            {control}
-            <button onClick={cerrar} aria-label="Cerrar el menú" className="grid w-14 shrink-0 place-items-center text-3xl leading-none hover:bg-black hover:text-accent">
+            {controles}
+            <button onClick={cerrarMenu} aria-label="Cerrar el menú" className="grid w-12 shrink-0 place-items-center text-3xl leading-none hover:bg-black hover:text-accent">
               ×
             </button>
           </div>
@@ -83,7 +83,7 @@ export function Menu({ title, artist, control, ticker, cadenas }: { title: strin
               <Link
                 key={href}
                 href={href}
-                onClick={cerrar}
+                onClick={cerrarMenu}
                 aria-current={pathname === href ? "page" : undefined}
                 className="menu-fila flex min-h-16 flex-1 items-center justify-between gap-4 border-t-2 border-black bg-accent px-4 first:border-t-0 font-display text-3xl uppercase leading-none aria-[current=page]:bg-black aria-[current=page]:text-accent"
               >
@@ -94,7 +94,7 @@ export function Menu({ title, artist, control, ticker, cadenas }: { title: strin
           </nav>
           {/* On a phone the ticker has no room for the channel switch, so it comes in here */}
           <CambiaCadena cadenas={cadenas} className="border-t-2 border-black bg-black p-3 text-base text-accent sm:hidden" />
-          <div aria-hidden className="shrink-0 overflow-hidden whitespace-nowrap bg-black py-3 text-sm font-bold uppercase text-accent">
+          <div aria-hidden className="shrink-0 overflow-hidden whitespace-nowrap bg-black py-3 text-sm uppercase text-accent">
             {ticker}
           </div>
         </div>

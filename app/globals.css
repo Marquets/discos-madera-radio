@@ -313,7 +313,22 @@ header a[href="/"] svg .eco {
   opacity: 1;
 }
 
+/* "Radio" va pegado al logo entero, y baja a dejar sitio cuando se rompe */
+header a[href="/"] .rotulo-radio {
+  font-family: var(--font-space-mono);
+  translate: 0 calc(var(--logo-h) * -0.17);
+  transition: translate 0.35s cubic-bezier(0.2, 2.2, 0.4, 1);
+}
+
+:is(header a[href="/"]:is(:hover, :focus-visible), html[data-cortinilla] header a[href="/"]) .rotulo-radio {
+  translate: 0 0;
+}
+
 @media (hover: none) {
+  header a[href="/"] .rotulo-radio {
+    translate: 0 0;
+  }
+
   header a[href="/"] svg use {
     transform: translate(var(--rota)) rotate(var(--giro));
     opacity: 1;
@@ -325,7 +340,7 @@ header a[href="/"] svg .eco {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  header a[href="/"] svg use {
+  header a[href="/"] :is(svg use, .rotulo-radio) {
     transition: none;
   }
 }

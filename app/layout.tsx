@@ -14,7 +14,7 @@ import { RadioPlayer } from "./RadioPlayer";
 import "./globals.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
-// Only for the ticker, at the top and at the foot of the menu
+// Only for the ticker, at the top and at the foot of the menu, and for "Radio" under the logo
 const spaceMono = Space_Mono({ variable: "--font-space-mono", weight: ["400", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 has its own column (Menu.tsx), and the right one holds the info button. */}
             <Link href="/" className="col-start-2 row-start-1 flex flex-col items-center gap-1">
               <Logo className="h-(--logo-h) w-auto" />
-              <span className="font-mono text-xs tracking-[0.5em] sm:text-sm">Radio</span>
+              <span className="rotulo-radio font-mono text-xs tracking-[0.5em] sm:text-sm">Radio</span>
             </Link>
             <Info />
           </header>

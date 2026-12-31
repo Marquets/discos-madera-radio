@@ -34,6 +34,22 @@ export const TOPS: Top[] = [
       { title: "The Womack Sisters", artist: "The Womack Sisters", cover: "https://i.scdn.co/image/ab67616d0000b273359d25b180ae95c95cde86b8", url: "https://open.spotify.com/album/7DM9ZgCLCWorHqBB1GsjRh", comment: "Soul" },
     ],
   },
+  {
+    name: "Alex",
+    discos: [
+      { title: "Fidelity", artist: "Yaya Bey", cover: "https://i.scdn.co/image/ab67616d0000b273270dc4a1c4927e260c24301c", url: "https://open.spotify.com/album/4gT5itNBVYzC9jcgMvvOUa" },
+      // Four Tet's symbols alias; the real title is hundreds of stacked symbols, so this is a piece of it, minus the enclosing circles, which show as empty boxes
+      { title: "☼◞⊖◟ ∷፨◉☼◞⊖◟☼ꉂꆭ(☼❁)ᕗ", artist: "Four Tet", cover: "https://i.scdn.co/image/ab67616d0000b27302c4e76b6017ba6091d58e11", url: "https://open.spotify.com/album/6OxEdoTceemiC0d7GgdXEz" },
+      { title: "Just Like Fire", artist: "E.VAX, Ratatat", cover: "https://i.scdn.co/image/ab67616d0000b273d0b65f87b2475e6c2552e4de", url: "https://open.spotify.com/album/2viAtDQOMudvTXVAgsItKk" },
+      { title: "The Holy Cross Tigers", artist: "Twisted Teens", cover: "https://i.scdn.co/image/ab67616d0000b2739d3cb1617c4102f951a24e8b", url: "https://open.spotify.com/album/34rN1EeWCYWzPCwIaUXqQr" },
+      { title: "Melodie", artist: "Slow Pulp", cover: "https://i.scdn.co/image/ab67616d0000b2735d1274a8274ff426c48e95e6", url: "https://open.spotify.com/album/3pCuWK1YLBdu96F3wIGqjy" },
+      { title: "eye/spy/skinwalker", artist: "Junior Mesa", cover: "https://i.scdn.co/image/ab67616d0000b273de7f63aa10d8a915a55a5d8c", url: "https://open.spotify.com/album/7479Jqvx8n82LzeDjZ9uWK" },
+      { title: "fabric presents Mount Kimbie (Mixed)", artist: "Mount Kimbie", cover: "https://i.scdn.co/image/ab67616d0000b273ce93eec4a8f1af940a362dd4", url: "https://open.spotify.com/album/5UkmiDSHUuzho7wsAKriDZ" },
+      { title: "New Season", artist: "Sylvie", cover: "https://i.scdn.co/image/ab67616d0000b2739118a2c92c50d1c2a3a78a4d", url: "https://open.spotify.com/album/0Hci3QTWU3ErP8pXyDq7SU" },
+      { title: "Singing", artist: "Gia Margaret", cover: "https://i.scdn.co/image/ab67616d0000b2731c338fd56753e69a5ac621cc", url: "https://open.spotify.com/album/1h0ikRmxNYZFYR0s7xurzf" },
+      { title: "Mere Mortals", artist: "Floating Points, San Francisco Ballet Orchestra", cover: "https://i.scdn.co/image/ab67616d0000b273d29699a86f26f0e1df161d16", url: "https://open.spotify.com/album/5JWvyPjFyevnStpAe6vMuU" },
+    ],
+  },
 ];
 
 /** The tops written here plus the approved ones, minus any that is an earlier version of one of these: more than half its discs in common */

@@ -19,7 +19,8 @@ export function TopLista({ top }: { top: Top }) {
                   {i + 1}
                 </span>
               </div>
-              <h3 className="font-display text-xl uppercase leading-tight decoration-2 group-hover:underline">{d.title}</h3>
+              {/* A zero-width space after each slash, so "eye/spy/skinwalker" can wrap */}
+              <h3 className="font-display text-xl uppercase leading-tight wrap-break-word decoration-2 group-hover:underline">{d.title.replaceAll("/", "/\u200b")}</h3>
               <p className="-mt-1 text-xs uppercase">{d.artist}</p>
             </a>
             {d.comment && (

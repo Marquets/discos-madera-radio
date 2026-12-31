@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { conFijos } from "@/lib/lo-mejor-2026";
 import { leerEnvios } from "@/lib/tops";
 import { Collage } from "./Collage";
 import { SubeTuTop } from "./SubeTuTop";
@@ -8,19 +9,19 @@ import { TopLista } from "./TopLista";
 
 export const metadata: Metadata = { title: "The very best of 2026 · Discos Madera Radio" };
 
-/** The tops people sent from the form, once approved in /lo-mejor-2026/revisar */
-async function aprobados() {
+/** The ones in lib/lo-mejor-2026.ts and the ones people sent from the form, once approved in /lo-mejor-2026/revisar */
+async function tops() {
   await connection();
-  return (await leerEnvios()).filter((e) => e.aprobado);
+  return conFijos((await leerEnvios()).filter((e) => e.aprobado));
 }
 
 async function Portadas() {
-  const covers = (await aprobados()).flatMap((t) => t.discos.map((d) => d.cover)).filter(Boolean);
+  const covers = (await tops()).flatMap((t) => t.discos.map((d) => d.cover)).filter(Boolean);
   return covers.length > 0 && <Collage covers={covers} />;
 }
 
-async function Aprobados() {
-  return (await aprobados()).map((e) => <TopLista key={e.id} top={e} />);
+async function Tops() {
+  return (await tops()).map((t, i) => <TopLista key={i} top={t} />);
 }
 
 export default function LoMejor2026Page() {
@@ -39,7 +40,7 @@ export default function LoMejor2026Page() {
 
       <div className="flex flex-col gap-20 px-4 pt-12 pb-16 sm:px-8">
         <Suspense>
-          <Aprobados />
+          <Tops />
         </Suspense>
         <SubeTuTop />
       </div>

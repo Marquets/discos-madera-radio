@@ -16,7 +16,7 @@ Todo cuelga del dominio de la radio (en local, `http://127.0.0.1:3000`). Aquí n
 | Dirección | Cómo se llega normalmente |
 |---|---|
 | `/archivo` (y `/archivo?vista=mes` para la vista mensual) | "Ver el archivo →" en la portada |
-| `/lo-mejor-2026` | La pegatina "Best of 2026!!" junto al logo |
+| `/programas` | Solo escribiendo la dirección |
 | `/privacidad` | Enlace del pie |
 | `/entradillas` (y `/entradillas?tema=<id>` con la canción elegida) | El micro del menú mientras suena una canción; el panel de la "i" |
 

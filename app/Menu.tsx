@@ -9,10 +9,10 @@ import { CambiaCadena } from "./CambiaCadena";
 const LINKS = [
   { href: "/pon-un-tema", label: "Pon un tema" },
   { href: "/artistas", label: "Artistas" },
-  { href: "/programas", label: "Programas" },
+  { href: "/lo-mejor-2026", label: "The best of 2026" },
   { href: "/live", label: "Live" },
   { href: "/madera-tools", label: "Madera Tools" },
-  // El archivo queda fuera del menú: se llega desde la portada
+  // Fuera del menú: el archivo, al que se llega desde la portada, y /programas, solo por su dirección
 ];
 
 export const cerrarMenu = () => document.getElementById("menu")?.hidePopover();
@@ -56,7 +56,7 @@ export function Menu({ title, artist, controles, ticker, cadenas }: { title: str
                 key={href}
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
-                className="grid flex-auto place-items-center px-5 font-display text-base sm:px-0 sm:py-2 sm:text-[clamp(0.8rem,2.2svh,1.4rem)] uppercase leading-none whitespace-nowrap hover:bg-black hover:text-accent aria-[current=page]:bg-black aria-[current=page]:text-accent"
+                className="grid flex-auto place-items-center px-5 font-display text-base sm:px-0 sm:py-2 sm:text-[clamp(0.8rem,1.85svh,1.4rem)] uppercase leading-none whitespace-nowrap hover:bg-black hover:text-accent aria-[current=page]:bg-black aria-[current=page]:text-accent"
               >
                 <span className="sm:rotate-180 sm:[writing-mode:vertical-rl]">{label}</span>
               </Link>
